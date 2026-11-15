@@ -1,8 +1,24 @@
-var construtor = WebApplication.CreateBuilder(args);
+using RetroGames.WebApi.Configuration;
 
+// Carregar antes do builder para incluir os valores na configuração de ambiente.
+DotNetEnv.Env.TraversePath().Load();
+var construtor = WebApplication.CreateBuilder(args);
+var connectionString = construtor.Configuration.GetConnectionString("Default");
+if (string.IsNullOrWhiteSpace(connectionString))
+    throw new InvalidOperationException("Configure ConnectionStrings__Default no arquivo .env na raiz do repositório.");
+
+construtor.Services.AddRepositorios(connectionString);
+construtor.Services.AddServicosDeNegocio();
 construtor.Services.AddControllers();
+construtor.Services.AddOpenApi();
 
 var aplicacao = construtor.Build();
-
+if (aplicacao.Environment.IsDevelopment())
+{
+    aplicacao.MapOpenApi();
+    aplicacao.UseSwaggerUI(opcoes => opcoes.SwaggerEndpoint("/openapi/v1.json", "RetroGames v1"));
+}
 aplicacao.MapControllers();
 aplicacao.Run();
+
+public partial class Program { }
