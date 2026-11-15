@@ -1,0 +1,29 @@
+@api = http://localhost:5080
+
+GET {{api}}/api/Plataforma
+###
+GET {{api}}/api/Plataforma/1
+###
+GET {{api}}/api/Plataforma/99
+###
+GET {{api}}/api/Genero
+###
+GET {{api}}/api/CondicaoJogo
+###
+GET {{api}}/api/Jogo
+###
+GET {{api}}/api/Jogo?pagina=1&tamanhoPagina=5
+###
+GET {{api}}/api/Jogo?pagina=2&tamanhoPagina=5
+###
+GET {{api}}/api/Jogo?busca=mario
+###
+GET {{api}}/api/Jogo?idPlataforma=2
+###
+GET {{api}}/api/Jogo?idGenero=1
+###
+GET {{api}}/api/Jogo?busca=mario&idPlataforma=2&idGenero=1
+###
+GET {{api}}/api/Jogo/1
+###
+GET {{api}}/api/Jogo/9999

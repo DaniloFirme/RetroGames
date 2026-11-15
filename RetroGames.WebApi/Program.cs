@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Mvc;
+using RetroGames.WebApi.ApiModels;
 using RetroGames.WebApi.Middlewares;
 using RetroGames.WebApi.Configuration;
 
@@ -10,7 +12,14 @@ if (string.IsNullOrWhiteSpace(connectionString))
 
 construtor.Services.AddRepositorios(connectionString);
 construtor.Services.AddServicosDeNegocio();
-construtor.Services.AddControllers();
+construtor.Services.AddControllers().ConfigureApiBehaviorOptions(opcoes =>
+{
+    opcoes.InvalidModelStateResponseFactory = _ => new BadRequestObjectResult(new RetroGamesResponseApiModel
+    {
+        ResponseCode = ResponseCodes.ERRO,
+        ErrorMessage = "Parâmetros de consulta inválidos.",
+    });
+});
 construtor.Services.AddOpenApi();
 construtor.Services.AddExceptionHandler<GlobalExceptionHandler>();
 construtor.Services.AddProblemDetails();
