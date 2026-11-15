@@ -1,3 +1,4 @@
+using RetroGames.WebApi.Middlewares;
 using RetroGames.WebApi.Configuration;
 
 // Carregar antes do builder para incluir os valores na configuração de ambiente.
@@ -11,8 +12,11 @@ construtor.Services.AddRepositorios(connectionString);
 construtor.Services.AddServicosDeNegocio();
 construtor.Services.AddControllers();
 construtor.Services.AddOpenApi();
+construtor.Services.AddExceptionHandler<GlobalExceptionHandler>();
+construtor.Services.AddProblemDetails();
 
 var aplicacao = construtor.Build();
+aplicacao.UseExceptionHandler();
 if (aplicacao.Environment.IsDevelopment())
 {
     aplicacao.MapOpenApi();
