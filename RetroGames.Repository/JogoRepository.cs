@@ -117,7 +117,7 @@ public class JogoRepository : RepositoryBase, IJogoRepository
         const string sql = """
             UPDATE tb_jogo
             SET no_jogo = @nome, ds_jogo = @descricao, nu_ano_lancamento = @anoLancamento,
-                vl_preco = @preco, qt_estoque = @estoque,
+                vl_preco = @preco, qt_estoque = @estoque, st_ativo = @ativo,
                 co_plataforma = @idPlataforma, co_condicao_jogo = @idCondicaoJogo
             WHERE co_seq_jogo = @id
             """;
@@ -126,6 +126,7 @@ public class JogoRepository : RepositoryBase, IJogoRepository
         await using var comando = CriarComando(conexao, sql);
         AdicionarDadosJogo(comando, jogo);
         AdicionarParametro(comando, "@id", jogo.Id);
+        AdicionarParametro(comando, "@ativo", jogo.Ativo);
 
         await ExecutarGravacaoAsync(comando, cancelamento);
     }

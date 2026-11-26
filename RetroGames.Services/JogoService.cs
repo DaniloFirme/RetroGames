@@ -59,7 +59,6 @@ public class JogoService(IRepositorySet repositorio) : IJogoService
         var generos = idsGeneros.Distinct().ToList();
         await ConferirReferenciasAsync(jogo, generos, cancelamento);
         jogo.Nome = jogo.Nome.Trim();
-        jogo.Ativo = existente.Ativo;
         jogo.DataCadastro = existente.DataCadastro;
         var transactionOptions = new TransactionOptions
         {

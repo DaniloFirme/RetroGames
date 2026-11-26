@@ -35,4 +35,28 @@ public class JogoController(IJogoService servico) : ControllerBase
         var jogo = await servico.BuscarPorIdAsync(id, cancelamento);
         return Ok(new RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel> { Data = jogo.ParaDetalheResponse() });
     }
+
+    [HttpPost]
+    public async Task<ActionResult<RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>>> Inserir(
+        InserirJogoRequestApiModel request, CancellationToken cancelamento)
+    {
+        var criada = await servico.InserirAsync(request.ParaModel(), request.IdsGeneros, cancelamento);
+        return CreatedAtAction(nameof(ListarPorId), new { id = criada.Id },
+            new RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel> { Data = (await servico.BuscarPorIdAsync(criada.Id, cancelamento)).ParaDetalheResponse() });
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult<RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>>> Alterar(
+        int id, AlterarJogoRequestApiModel request, CancellationToken cancelamento)
+    {
+        await servico.AlterarAsync(request.ParaModel(id), request.IdsGeneros, cancelamento);
+        return Ok(new RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel> { Data = (await servico.BuscarPorIdAsync(id, cancelamento)).ParaDetalheResponse() });
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<ActionResult<RetroGamesResponseApiModel>> Excluir(int id, CancellationToken cancelamento)
+    {
+        await servico.DesativarAsync(id, cancelamento);
+        return Ok(new RetroGamesResponseApiModel());
+    }
 }
