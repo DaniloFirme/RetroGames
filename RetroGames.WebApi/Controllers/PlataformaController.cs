@@ -27,4 +27,28 @@ public class PlataformaController(IPlataformaService servico) : ControllerBase
         var plataforma = await servico.BuscarPorIdAsync(id, cancelamento);
         return Ok(new RetroGamesResponseApiModel<ListarPlataformaResponseApiModel> { Data = plataforma.ParaResponse() });
     }
+
+    [HttpPost]
+    public async Task<ActionResult<RetroGamesResponseApiModel<ListarPlataformaResponseApiModel>>> Inserir(
+        InserirPlataformaRequestApiModel request, CancellationToken cancelamento)
+    {
+        var criada = await servico.InserirAsync(request.ParaModel(), cancelamento);
+        return CreatedAtAction(nameof(ListarPorId), new { id = criada.Id },
+            new RetroGamesResponseApiModel<ListarPlataformaResponseApiModel> { Data = criada.ParaResponse() });
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult<RetroGamesResponseApiModel<ListarPlataformaResponseApiModel>>> Alterar(
+        int id, AlterarPlataformaRequestApiModel request, CancellationToken cancelamento)
+    {
+        await servico.AlterarAsync(request.ParaModel(id), cancelamento);
+        return Ok(new RetroGamesResponseApiModel<ListarPlataformaResponseApiModel> { Data = (await servico.BuscarPorIdAsync(id, cancelamento)).ParaResponse() });
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<ActionResult<RetroGamesResponseApiModel>> Excluir(int id, CancellationToken cancelamento)
+    {
+        await servico.ExcluirAsync(id, cancelamento);
+        return Ok(new RetroGamesResponseApiModel());
+    }
 }
