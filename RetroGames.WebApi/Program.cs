@@ -1,3 +1,5 @@
+using FluentValidation;
+using RetroGames.WebApi.Filters;
 using Microsoft.AspNetCore.Mvc;
 using RetroGames.WebApi.ApiModels;
 using RetroGames.WebApi.Middlewares;
@@ -12,13 +14,18 @@ if (string.IsNullOrWhiteSpace(connectionString))
 
 construtor.Services.AddRepositorios(connectionString);
 construtor.Services.AddServicosDeNegocio();
-construtor.Services.AddControllers().ConfigureApiBehaviorOptions(opcoes =>
+construtor.Services.AddValidatorsFromAssemblyContaining<Program>();
+construtor.Services.AddControllers(opcoes => opcoes.Filters.Add<FluentValidationFilter>()).ConfigureApiBehaviorOptions(opcoes =>
 {
-    opcoes.InvalidModelStateResponseFactory = _ => new BadRequestObjectResult(new RetroGamesResponseApiModel
-    {
-        ResponseCode = ResponseCodes.ERRO,
-        ErrorMessage = "Parâmetros de consulta inválidos.",
-    });
+    opcoes.InvalidModelStateResponseFactory = contexto => new BadRequestObjectResult(
+        new RetroGamesResponseApiModel<Dictionary<string, string[]>>
+        {
+            ResponseCode = ResponseCodes.MODEL_STATE_INVALIDO.Code,
+            ErrorMessage = ResponseCodes.MODEL_STATE_INVALIDO.DefaultMessage,
+            Data = contexto.ModelState.Where(item => item.Value?.Errors.Count > 0)
+                .ToDictionary(item => System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(item.Key),
+                    item => item.Value!.Errors.Select(_ => "Valor ausente, tipo incorreto ou JSON inválido.").ToArray()),
+        });
 });
 construtor.Services.AddOpenApi();
 construtor.Services.AddExceptionHandler<GlobalExceptionHandler>();

@@ -1,0 +1,16 @@
+using FluentValidation;
+using RetroGames.WebApi.ApiModels;
+
+namespace RetroGames.WebApi.Validators;
+
+public class AlterarPlataformaRequestValidator : AbstractValidator<AlterarPlataformaRequestApiModel>
+{
+    public AlterarPlataformaRequestValidator()
+    {
+        RuleFor(x => x.Nome).NotEmpty().WithMessage("Informe o nome.")
+            .MaximumLength(80).WithMessage("Nome excede o tamanho permitido.");
+        RuleFor(x => x.AnoLancamento).InclusiveBetween(1970, 2100).WithMessage("Ano de lançamento inválido.");
+        RuleFor(x => x.Fabricante).NotEmpty().WithMessage("Informe o fabricante.")
+            .MaximumLength(80).WithMessage("O fabricante deve ter no máximo 80 caracteres.");
+    }
+}
