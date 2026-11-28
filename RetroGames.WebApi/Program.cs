@@ -12,10 +12,15 @@ var connectionString = construtor.Configuration.GetConnectionString("Default");
 if (string.IsNullOrWhiteSpace(connectionString))
     throw new InvalidOperationException("Configure ConnectionStrings__Default no arquivo .env na raiz do repositório.");
 
+construtor.Services.AddAutenticacao(construtor.Environment.IsDevelopment());
+construtor.Services.AddAuthorization();
 construtor.Services.AddRepositorios(connectionString);
 construtor.Services.AddServicosDeNegocio();
 construtor.Services.AddValidatorsFromAssemblyContaining<Program>();
-construtor.Services.AddControllers(opcoes => opcoes.Filters.Add<FluentValidationFilter>()).ConfigureApiBehaviorOptions(opcoes =>
+construtor.Services.AddControllers(opcoes =>
+{
+    opcoes.Filters.Add<FluentValidationFilter>();
+}).ConfigureApiBehaviorOptions(opcoes =>
 {
     opcoes.InvalidModelStateResponseFactory = contexto => new BadRequestObjectResult(
         new RetroGamesResponseApiModel<Dictionary<string, string[]>>
@@ -41,8 +46,13 @@ aplicacao.UseExceptionHandler();
 if (aplicacao.Environment.IsDevelopment())
 {
     aplicacao.MapOpenApi();
-    aplicacao.UseSwaggerUI(opcoes => opcoes.SwaggerEndpoint("/openapi/v1.json", "RetroGames v1"));
+    aplicacao.UseSwaggerUI(opcoes =>
+    {
+        opcoes.SwaggerEndpoint("/openapi/v1.json", "RetroGames v1");
+    });
 }
+aplicacao.UseAuthentication();
+aplicacao.UseAuthorization();
 aplicacao.MapControllers();
 aplicacao.Run();
 
