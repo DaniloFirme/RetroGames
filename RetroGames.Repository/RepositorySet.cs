@@ -7,8 +7,9 @@ public class RepositorySet : IRepositorySet
         IJogoRepository jogo,
         IJogoGeneroRepository jogoGenero,
         IGeneroRepository genero,
-        ICondicaoJogoRepository condicaoJogo)
+        ICondicaoJogoRepository condicaoJogo, IUsuarioRepository usuario)
     {
+        Usuario = usuario;
         Plataforma = plataforma;
         Jogo = jogo;
         JogoGenero = jogoGenero;
@@ -16,6 +17,7 @@ public class RepositorySet : IRepositorySet
         CondicaoJogo = condicaoJogo;
     }
 
+    public IUsuarioRepository Usuario { get; }
     public IPlataformaRepository Plataforma { get; }
     public IJogoRepository Jogo { get; }
     public IJogoGeneroRepository JogoGenero { get; }

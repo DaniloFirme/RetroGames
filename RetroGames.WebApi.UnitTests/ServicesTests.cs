@@ -16,7 +16,7 @@ public class ServicesTests
     private readonly Mock<IGeneroRepository> generos = new();
     private readonly Mock<ICondicaoJogoRepository> condicoes = new();
     private IRepositorySet Repositorios => new RepositorySet(plataformas.Object, jogos.Object,
-        vinculos.Object, generos.Object, condicoes.Object);
+        vinculos.Object, generos.Object, condicoes.Object, new Mock<IUsuarioRepository>().Object);
 
     public ServicesTests()
     {

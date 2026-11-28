@@ -32,6 +32,11 @@ construtor.Services.AddExceptionHandler<GlobalExceptionHandler>();
 construtor.Services.AddProblemDetails();
 
 var aplicacao = construtor.Build();
+using (var escopo = aplicacao.Services.CreateScope())
+{
+    await escopo.ServiceProvider.GetRequiredService<RetroGames.Services.IAutenticacaoService>()
+        .GarantirAdministradorInicialAsync(construtor.Configuration["AdminInicial:Email"], construtor.Configuration["AdminInicial:Senha"]);
+}
 aplicacao.UseExceptionHandler();
 if (aplicacao.Environment.IsDevelopment())
 {

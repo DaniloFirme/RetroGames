@@ -2,6 +2,7 @@ namespace RetroGames.Repository;
 
 public interface IRepositorySet
 {
+    IUsuarioRepository Usuario { get; }
     IPlataformaRepository Plataforma { get; }
     IJogoRepository Jogo { get; }
     IJogoGeneroRepository JogoGenero { get; }
