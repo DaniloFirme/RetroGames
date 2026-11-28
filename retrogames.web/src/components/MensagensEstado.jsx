@@ -1,0 +1,3 @@
+export function Carregando() { return <div role='status' className='py-5 text-center'><span className='spinner-border spinner-border-sm me-2' aria-hidden='true' />Carregando...</div> }
+export function MensagemErro({ mensagem, tentarNovamente }) { return <div role='alert' className='alert alert-danger'><p>{mensagem}</p><button className='btn btn-outline-danger' onClick={tentarNovamente}>Tentar novamente</button></div> }
+export function EstadoVazio() { return <div className='text-center bg-white rounded p-5'><h2 className='h4'>Nenhum jogo encontrado</h2><p className='text-secondary'>Tente outro nome ou altere os filtros.</p></div> }
