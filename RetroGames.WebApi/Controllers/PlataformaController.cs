@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using RetroGames.WebApi.Configuration;
 using Microsoft.AspNetCore.Mvc;
 using RetroGames.Services;
 using RetroGames.WebApi.ApiModels;
@@ -10,6 +12,7 @@ namespace RetroGames.WebApi.Controllers;
 public class PlataformaController(IPlataformaService servico) : ControllerBase
 {
     [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<RetroGamesResponseApiModel<List<ListarPlataformaResponseApiModel>>>> Listar(
         CancellationToken cancelamento)
     {
@@ -21,6 +24,7 @@ public class PlataformaController(IPlataformaService servico) : ControllerBase
     }
 
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     public async Task<ActionResult<RetroGamesResponseApiModel<ListarPlataformaResponseApiModel>>> ListarPorId(
         int id, CancellationToken cancelamento)
     {
@@ -29,6 +33,7 @@ public class PlataformaController(IPlataformaService servico) : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = Politicas.Administrador)]
     public async Task<ActionResult<RetroGamesResponseApiModel<ListarPlataformaResponseApiModel>>> Inserir(
         InserirPlataformaRequestApiModel request, CancellationToken cancelamento)
     {
@@ -38,6 +43,7 @@ public class PlataformaController(IPlataformaService servico) : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Policy = Politicas.Administrador)]
     public async Task<ActionResult<RetroGamesResponseApiModel<ListarPlataformaResponseApiModel>>> Alterar(
         int id, AlterarPlataformaRequestApiModel request, CancellationToken cancelamento)
     {
@@ -46,6 +52,7 @@ public class PlataformaController(IPlataformaService servico) : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Policy = Politicas.Administrador)]
     public async Task<ActionResult<RetroGamesResponseApiModel>> Excluir(int id, CancellationToken cancelamento)
     {
         await servico.ExcluirAsync(id, cancelamento);

@@ -22,7 +22,7 @@ public class ApiTests
     [Fact]
     public void InjecaoRespeitaTemposDeVidaERegistraTodasAsInterfaces()
     {
-        var servicos = new ServiceCollection().AddRepositorios("configuracao-de-teste").AddServicosDeNegocio();
+        var servicos = new ServiceCollection().AddSingleton<IUsuarioAtualService>(new Mock<IUsuarioAtualService>().Object).AddRepositorios("configuracao-de-teste").AddServicosDeNegocio();
         using var provedor = servicos.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
         using var primeiro = provedor.CreateScope();
         using var segundo = provedor.CreateScope();

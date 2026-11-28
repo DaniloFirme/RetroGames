@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using RetroGames.WebApi.Configuration;
 using Microsoft.AspNetCore.Mvc;
 using RetroGames.Services;
 using RetroGames.WebApi.ApiModels;
@@ -10,12 +12,13 @@ namespace RetroGames.WebApi.Controllers;
 public class JogoController(IJogoService servico) : ControllerBase
 {
     [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<RetroGamesResponseApiModel<PaginaResponseApiModel<ListarJogoResponseApiModel>>>> Listar(
         [FromQuery] ListarJogoRequestApiModel request, CancellationToken cancelamento)
     {
         var filtro = request.ParaFiltro();
         var (jogos, total) = await servico.ListarAsync(filtro.Pagina, filtro.TamanhoPagina,
-            filtro.Busca, filtro.IdPlataforma, filtro.IdGenero, incluirInativos: false, cancelamento: cancelamento);
+            filtro.Busca, filtro.IdPlataforma, filtro.IdGenero, incluirInativos: request.IncluirInativos, cancelamento: cancelamento);
         return Ok(new RetroGamesResponseApiModel<PaginaResponseApiModel<ListarJogoResponseApiModel>>
         {
             Data = new()
@@ -29,6 +32,7 @@ public class JogoController(IJogoService servico) : ControllerBase
     }
 
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     public async Task<ActionResult<RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>>> ListarPorId(
         int id, CancellationToken cancelamento)
     {
@@ -37,6 +41,7 @@ public class JogoController(IJogoService servico) : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = Politicas.Administrador)]
     public async Task<ActionResult<RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>>> Inserir(
         InserirJogoRequestApiModel request, CancellationToken cancelamento)
     {
@@ -46,6 +51,7 @@ public class JogoController(IJogoService servico) : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Policy = Politicas.Administrador)]
     public async Task<ActionResult<RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>>> Alterar(
         int id, AlterarJogoRequestApiModel request, CancellationToken cancelamento)
     {
@@ -54,6 +60,7 @@ public class JogoController(IJogoService servico) : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Policy = Politicas.Administrador)]
     public async Task<ActionResult<RetroGamesResponseApiModel>> Excluir(int id, CancellationToken cancelamento)
     {
         await servico.DesativarAsync(id, cancelamento);

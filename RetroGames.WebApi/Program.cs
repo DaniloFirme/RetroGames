@@ -13,7 +13,9 @@ if (string.IsNullOrWhiteSpace(connectionString))
     throw new InvalidOperationException("Configure ConnectionStrings__Default no arquivo .env na raiz do repositório.");
 
 construtor.Services.AddAutenticacao(construtor.Environment.IsDevelopment());
-construtor.Services.AddAuthorization();
+construtor.Services.AddAutorizacao();
+construtor.Services.AddHttpContextAccessor();
+construtor.Services.AddScoped<RetroGames.Services.IUsuarioAtualService, RetroGames.WebApi.Services.UsuarioAtualService>();
 construtor.Services.AddRepositorios(connectionString);
 construtor.Services.AddServicosDeNegocio();
 construtor.Services.AddValidatorsFromAssemblyContaining<Program>();
@@ -45,7 +47,7 @@ using (var escopo = aplicacao.Services.CreateScope())
 aplicacao.UseExceptionHandler();
 if (aplicacao.Environment.IsDevelopment())
 {
-    aplicacao.MapOpenApi();
+    aplicacao.MapOpenApi().AllowAnonymous();
     aplicacao.UseSwaggerUI(opcoes =>
     {
         opcoes.SwaggerEndpoint("/openapi/v1.json", "RetroGames v1");

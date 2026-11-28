@@ -4,7 +4,7 @@ using RetroGames.Repository;
 
 namespace RetroGames.Services;
 
-public class JogoService(IRepositorySet repositorio) : IJogoService
+public class JogoService(IRepositorySet repositorio, IUsuarioAtualService usuarioAtual) : IJogoService
 {
     public async Task<(List<JogoDetalheServiceModel> Jogos, int Total)> ListarAsync(
         int pagina, int tamanhoPagina, string? busca = null, int? idPlataforma = null,
@@ -19,13 +19,15 @@ public class JogoService(IRepositorySet repositorio) : IJogoService
         }
 
         var (jogos, total) = await repositorio.Jogo.ListarAsync(pagina, tamanhoPagina,
-            busca, idPlataforma, idsJogos, incluirInativos, cancelamento);
+            busca, idPlataforma, idsJogos, incluirInativos && usuarioAtual.EhAdministrador, cancelamento);
         return (await MontarDetalhesAsync(jogos, cancelamento), total);
     }
 
     public async Task<JogoDetalheServiceModel> BuscarPorIdAsync(int id, CancellationToken cancelamento = default)
     {
         var jogo = await ObterJogoAsync(id, cancelamento);
+        if (!jogo.Ativo && !usuarioAtual.EhAdministrador)
+            throw new BusinessRuleException(BusinessErrors.JogoNaoEncontrado);
         return (await MontarDetalhesAsync([jogo], cancelamento)).Single();
     }
 

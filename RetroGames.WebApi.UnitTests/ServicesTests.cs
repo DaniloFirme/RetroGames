@@ -131,7 +131,7 @@ public class ServicesTests
         jogo.IdPlataforma = plataforma;
         jogo.IdCondicaoJogo = condicao;
         var erro = await Assert.ThrowsAsync<BusinessRuleException>(() =>
-            new JogoService(Repositorios).InserirAsync(jogo, genero == 0 ? [] : [genero], TestContext.Current.CancellationToken));
+            new JogoService(Repositorios, new Mock<IUsuarioAtualService>().Object).InserirAsync(jogo, genero == 0 ? [] : [genero], TestContext.Current.CancellationToken));
         Assert.Equal(codigo, erro.Erro.Code);
         jogos.Verify(r => r.InserirAsync(It.IsAny<Jogo>(), TestContext.Current.CancellationToken), Times.Never);
     }
@@ -146,7 +146,7 @@ public class ServicesTests
         jogos.Setup(r => r.ListarAsync(2, 20, "Mario", 1, null, false, TestContext.Current.CancellationToken)).ReturnsAsync((pagina, 40));
         vinculos.Setup(r => r.ListarPorJogosAsync(It.IsAny<IReadOnlyList<int>>(), TestContext.Current.CancellationToken))
             .ReturnsAsync(pagina.Select(j => new JogoGenero { IdJogo = j.Id, IdGenero = 1 }).ToList());
-        var resultado = await new JogoService(Repositorios).ListarAsync(2, 20, "Mario", 1, cancelamento: TestContext.Current.CancellationToken);
+        var resultado = await new JogoService(Repositorios, new Mock<IUsuarioAtualService>().Object).ListarAsync(2, 20, "Mario", 1, cancelamento: TestContext.Current.CancellationToken);
         Assert.Equal(40, resultado.Total);
         Assert.Equal(quantidade, resultado.Jogos.Count);
         Assert.All(resultado.Jogos, detalhe =>
@@ -173,7 +173,7 @@ public class ServicesTests
         jogos.Setup(r => r.ListarAsync(1, 5, null, null, It.IsAny<IReadOnlyList<int>>(), false, TestContext.Current.CancellationToken))
             .ReturnsAsync((new List<Jogo>(), 0));
         vinculos.Setup(r => r.ListarPorJogosAsync(It.IsAny<IReadOnlyList<int>>(), TestContext.Current.CancellationToken)).ReturnsAsync([]);
-        await new JogoService(Repositorios).ListarAsync(1, 5, idGenero: genero, cancelamento: TestContext.Current.CancellationToken);
+        await new JogoService(Repositorios, new Mock<IUsuarioAtualService>().Object).ListarAsync(1, 5, idGenero: genero, cancelamento: TestContext.Current.CancellationToken);
         jogos.Verify(r => r.ListarAsync(1, 5, null, null,
             It.Is<IReadOnlyList<int>>(ids => ids.Count == quantidade && (quantidade == 0 || ids.SequenceEqual(new[] { 7, 8 }))),
             false, TestContext.Current.CancellationToken), Times.Once);
@@ -182,7 +182,7 @@ public class ServicesTests
     [Fact]
     public async Task JogoAusenteLanca103NasOperacoes()
     {
-        var servico = new JogoService(Repositorios);
+        var servico = new JogoService(Repositorios, new Mock<IUsuarioAtualService>().Object);
         Assert.Equal(103, (await Assert.ThrowsAsync<BusinessRuleException>(() => servico.BuscarPorIdAsync(99, TestContext.Current.CancellationToken))).Erro.Code);
         Assert.Equal(103, (await Assert.ThrowsAsync<BusinessRuleException>(() => servico.AlterarAsync(NovoJogo(99), [1], TestContext.Current.CancellationToken))).Erro.Code);
         Assert.Equal(103, (await Assert.ThrowsAsync<BusinessRuleException>(() => servico.DesativarAsync(99, TestContext.Current.CancellationToken))).Erro.Code);
@@ -192,7 +192,7 @@ public class ServicesTests
     public async Task DesativarPreservaVinculos()
     {
         jogos.Setup(r => r.BuscarPorIdAsync(1, TestContext.Current.CancellationToken)).ReturnsAsync(NovoJogo());
-        await new JogoService(Repositorios).DesativarAsync(1, TestContext.Current.CancellationToken);
+        await new JogoService(Repositorios, new Mock<IUsuarioAtualService>().Object).DesativarAsync(1, TestContext.Current.CancellationToken);
         jogos.Verify(r => r.DesativarAsync(1, TestContext.Current.CancellationToken), Times.Once);
         vinculos.VerifyNoOtherCalls();
     }
@@ -239,7 +239,7 @@ public class ServicesTests
             });
         var jogo = NovoJogo();
         jogo.Ativo = false;
-        var servico = new JogoService(Repositorios);
+        var servico = new JogoService(Repositorios, new Mock<IUsuarioAtualService>().Object);
         async Task Executar()
         {
             if (alterar) await servico.AlterarAsync(jogo, [1, 1], TestContext.Current.CancellationToken);
